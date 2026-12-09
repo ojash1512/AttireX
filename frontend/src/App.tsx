@@ -1,5 +1,9 @@
 
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from 'react-router-dom'
 
 import MainLayout from './layouts/MainLayout'
 
@@ -9,33 +13,65 @@ import Cart from './pages/Cart'
 import Wishlist from './pages/Wishlist'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
+import ProductDetails from './pages/ProductDetails'
 
 export default function App() {
   return (
     <BrowserRouter>
+
       <Routes>
 
         <Route element={<MainLayout />}>
 
-          <Route index element={<Home />} />
+          <Route
+            index
+            element={<Home />}
+          />
 
-          <Route path="shop" element={<Shop />} />
+          <Route
+            path="shop"
+            element={<Shop />}
+          />
 
-          <Route path="new-arrivals" element={<Shop />} />
+          <Route
+            path="new-arrivals"
+            element={<Shop />}
+          />
 
-          <Route path="collections" element={<Shop />} />
+          <Route
+            path="collections"
+            element={<Shop />}
+          />
 
-          <Route path="cart" element={<Cart />} />
+          <Route
+            path="product/:slug"
+            element={<ProductDetails />}
+          />
 
-          <Route path="wishlist" element={<Wishlist />} />
+          <Route
+            path="cart"
+            element={<Cart />}
+          />
 
-          <Route path="login" element={<Login />} />
+          <Route
+            path="wishlist"
+            element={<Wishlist />}
+          />
 
-          <Route path="*" element={<NotFound />} />
+          <Route
+            path="login"
+            element={<Login />}
+          />
+
+          <Route
+            path="*"
+            element={<NotFound />}
+          />
 
         </Route>
 
       </Routes>
+
     </BrowserRouter>
   )
 }

@@ -31,7 +31,7 @@ export default function ProductCard({
   )
 
   const productLink =
-    `/shop?product=${encodeURIComponent(product.slug)}`
+    `/product/${encodeURIComponent(product.slug)}`
 
   return (
     <motion.article
