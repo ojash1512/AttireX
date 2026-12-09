@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Info,
   CheckCircle2,
+  LayoutDashboard,
 } from 'lucide-react'
 
 import AuthLayout from '../components/auth/AuthLayout'
@@ -57,7 +58,9 @@ export default function Login() {
     setFeedback('')
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(
+    event: FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault()
 
     setFeedback('')
@@ -77,10 +80,8 @@ export default function Login() {
     }
 
     setFeedback(
-      'Login form validated successfully. Actual sign-in will be available after backend integration.'
+      'Login form validated successfully. Actual sign-in will be available after backend integration. You can explore the demo account below.'
     )
-
-    // Never store demo passwords.
 
     setForm((previous) => ({
       ...previous,
@@ -204,6 +205,39 @@ export default function Login() {
       >
         Create an Account
       </Link>
+
+      {/* Demo Account Access */}
+
+      <div className="mt-7 border border-neutral-200 bg-[#eeeae3] p-5">
+
+        <div className="flex items-center gap-3">
+
+          <LayoutDashboard size={21} />
+
+          <h2 className="text-sm font-semibold">
+            Explore AttireX
+          </h2>
+
+        </div>
+
+        <p className="mt-3 text-xs leading-6 text-brand-muted">
+          Preview the customer dashboard,
+          order history, profile and saved
+          addresses without creating an account.
+        </p>
+
+        <Link
+          to="/account"
+          className="mt-5 flex w-full items-center justify-center gap-3 bg-brand-black px-4 py-4 text-[10px] font-semibold uppercase tracking-widest text-white hover:bg-neutral-700"
+        >
+
+          Explore Demo Account
+
+          <ArrowRight size={16} />
+
+        </Link>
+
+      </div>
 
       <div className="mt-6 flex items-start gap-3 bg-neutral-100 p-4">
 

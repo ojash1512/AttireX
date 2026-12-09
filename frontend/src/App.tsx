@@ -21,6 +21,13 @@ import ProductDetails from './pages/ProductDetails'
 import Checkout from './pages/Checkout'
 import OrderConfirmation from './pages/OrderConfirmation'
 
+import AccountLayout from './components/account/AccountLayout'
+
+import AccountOverview from './pages/account/AccountOverview'
+import AccountOrders from './pages/account/AccountOrders'
+import AccountProfile from './pages/account/AccountProfile'
+import AccountAddresses from './pages/account/AccountAddresses'
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -88,6 +95,35 @@ export default function App() {
             path="order-confirmation/:orderId"
             element={<OrderConfirmation />}
           />
+
+          {/* Customer Account Routes */}
+
+          <Route
+            path="account"
+            element={<AccountLayout />}
+          >
+
+            <Route
+              index
+              element={<AccountOverview />}
+            />
+
+            <Route
+              path="orders"
+              element={<AccountOrders />}
+            />
+
+            <Route
+              path="profile"
+              element={<AccountProfile />}
+            />
+
+            <Route
+              path="addresses"
+              element={<AccountAddresses />}
+            />
+
+          </Route>
 
           <Route
             path="*"
