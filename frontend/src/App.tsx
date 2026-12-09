@@ -11,7 +11,11 @@ import Home from './pages/Home'
 import Shop from './pages/Shop'
 import Cart from './pages/Cart'
 import Wishlist from './pages/Wishlist'
+
 import Login from './pages/Login'
+import Register from './pages/Register'
+import ForgotPassword from './pages/ForgotPassword'
+
 import NotFound from './pages/NotFound'
 import ProductDetails from './pages/ProductDetails'
 import Checkout from './pages/Checkout'
@@ -25,9 +29,15 @@ export default function App() {
 
         <Route element={<MainLayout />}>
 
-          <Route index element={<Home />} />
+          <Route
+            index
+            element={<Home />}
+          />
 
-          <Route path="shop" element={<Shop />} />
+          <Route
+            path="shop"
+            element={<Shop />}
+          />
 
           <Route
             path="new-arrivals"
@@ -44,14 +54,30 @@ export default function App() {
             element={<ProductDetails />}
           />
 
-          <Route path="cart" element={<Cart />} />
+          <Route
+            path="cart"
+            element={<Cart />}
+          />
 
           <Route
             path="wishlist"
             element={<Wishlist />}
           />
 
-          <Route path="login" element={<Login />} />
+          <Route
+            path="login"
+            element={<Login />}
+          />
+
+          <Route
+            path="register"
+            element={<Register />}
+          />
+
+          <Route
+            path="forgot-password"
+            element={<ForgotPassword />}
+          />
 
           <Route
             path="checkout"
@@ -63,7 +89,10 @@ export default function App() {
             element={<OrderConfirmation />}
           />
 
-          <Route path="*" element={<NotFound />} />
+          <Route
+            path="*"
+            element={<NotFound />}
+          />
 
         </Route>
 
