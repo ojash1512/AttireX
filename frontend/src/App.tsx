@@ -14,6 +14,8 @@ import Wishlist from './pages/Wishlist'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import ProductDetails from './pages/ProductDetails'
+import Checkout from './pages/Checkout'
+import OrderConfirmation from './pages/OrderConfirmation'
 
 export default function App() {
   return (
@@ -23,15 +25,9 @@ export default function App() {
 
         <Route element={<MainLayout />}>
 
-          <Route
-            index
-            element={<Home />}
-          />
+          <Route index element={<Home />} />
 
-          <Route
-            path="shop"
-            element={<Shop />}
-          />
+          <Route path="shop" element={<Shop />} />
 
           <Route
             path="new-arrivals"
@@ -48,25 +44,26 @@ export default function App() {
             element={<ProductDetails />}
           />
 
-          <Route
-            path="cart"
-            element={<Cart />}
-          />
+          <Route path="cart" element={<Cart />} />
 
           <Route
             path="wishlist"
             element={<Wishlist />}
           />
 
+          <Route path="login" element={<Login />} />
+
           <Route
-            path="login"
-            element={<Login />}
+            path="checkout"
+            element={<Checkout />}
           />
 
           <Route
-            path="*"
-            element={<NotFound />}
+            path="order-confirmation/:orderId"
+            element={<OrderConfirmation />}
           />
+
+          <Route path="*" element={<NotFound />} />
 
         </Route>
 

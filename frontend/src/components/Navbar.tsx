@@ -1,4 +1,6 @@
 
+import { useCartStore } from '../store/cartStore'
+import { getCartItemCount } from '../utils/cartCalculations'
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import {
@@ -22,6 +24,10 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  
+  const cartCount = useCartStore(
+    (state) => getCartItemCount(state.items)
+  )
 
   const navigate = useNavigate()
 
@@ -124,15 +130,17 @@ export default function Navbar() {
 
           <Link
             to="/cart"
-            aria-label="Shopping bag"
-            className="relative transition-colors hover:text-neutral-500"
+            aria-label={`Shopping bag, ${cartCount} items`}
+            className="relative transition-colors hover:text-brand-muted"
           >
-            <ShoppingBag size={22} />
+          <ShoppingBag size={22} strokeWidth={1.7} />
 
-            <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-brand-black text-[9px] text-white">
-              0
+          {cartCount > 0 && (
+            <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-black px-1 text-[10px] font-medium text-white">
+              {cartCount > 99 ? '99+' : cartCount}
             </span>
-          </Link>
+          )}
+        </Link>
 
         </div>
       </div>

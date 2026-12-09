@@ -1,4 +1,7 @@
 
+import { Link } from 'react-router-dom'
+import { useCartStore } from '../../store/cartStore'
+import { getProductQuantity } from '../../utils/cartCalculations'
 import { useState } from 'react'
 
 import {
@@ -55,6 +58,17 @@ export default function ProductInformation({
     (state) => state.toggleWishlist
   )
 
+  const addToCart = useCartStore(
+    (state) => state.addToCart
+  )
+  const cartItems = useCartStore((state) => state.items)
+
+  const quantityInCart = getProductQuantity(
+    cartItems,
+    product.id
+  )
+  const remainingStock = Math.max(0, product.stock - quantityInCart)
+  
   const discount = calculateDiscount(
     product.price,
     product.originalPrice
@@ -62,7 +76,10 @@ export default function ProductInformation({
 
   const isOutOfStock = product.stock <= 0
 
-  const totalPrice = product.price * quantity
+  const effectiveQuantity = 
+  remainingStock === 0 ? 0 : Math.max(1, Math.min(quantity, remainingStock))
+
+  const totalPrice = product.price * effectiveQuantity
 
   function handleAddToBag() {
     if (isOutOfStock) {
@@ -72,39 +89,45 @@ export default function ProductInformation({
       })
       return
     }
-
-    if (!selectedColor) {
-      setFeedback({
-        type: 'error',
-        message: 'Please select a colour.',
-      })
-      return
-    }
-
     if (!selectedSize) {
       setFeedback({
         type: 'error',
-        message: 'Please select your size.',
+        message: 'Please select a size before adding to the bag.',
       })
       return
     }
-
-    if (quantity < 1 || quantity > product.stock) {
+    if (!selectedColor) {
       setFeedback({
         type: 'error',
-        message: 'Please select a valid quantity.',
+        message: 'Please select a color before adding to the bag.',
       })
       return
     }
-
-    // Shopping cart integration will be
-    // implemented in Step 13.
+    if (effectiveQuantity < 1 || effectiveQuantity > remainingStock) {
+      setFeedback({
+        type: 'error',
+        message: `Please select a quantity between 1 and ${remainingStock}.`,
+      })
+      return
+    }
+    const result = addToCart({
+      productId: product.id,
+      color: selectedColor,
+      size: selectedSize,
+      quantity: effectiveQuantity,
+    })
 
     setFeedback({
-      type: 'success',
-      message: `Selection validated: ${quantity} × ${product.name}, ${selectedColor}, size ${selectedSize}. Cart integration is coming in Step 13.`,
+      type: result.success ? 'success' : 'error',
+      message: result.message,
     })
+    if (result.success) {
+      setQuantity(
+        remainingStock - effectiveQuantity > 0 ? 1 : 0
+      )
+    }
   }
+    
 
   return (
     <div className="w-full">
@@ -323,8 +346,8 @@ export default function ProductInformation({
         </p>
 
         <QuantitySelector
-          quantity={quantity}
-          maxQuantity={product.stock}
+          quantity={effectiveQuantity}
+          maxQuantity={remainingStock}
           onChange={(value) => {
             setQuantity(value)
             setFeedback(null)
@@ -336,7 +359,7 @@ export default function ProductInformation({
       {/* Purchase Button */}
       <button
         type="button"
-        disabled={isOutOfStock}
+        disabled={isOutOfStock || remainingStock === 0}
         onClick={handleAddToBag}
         className="mt-7 flex w-full items-center justify-center gap-3 bg-brand-black px-5 py-5 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-neutral-700 disabled:bg-neutral-400"
       >
@@ -345,7 +368,9 @@ export default function ProductInformation({
 
         {isOutOfStock
           ? 'Out of Stock'
-          : `Add to Bag — ${formatPrice(totalPrice)}`}
+          : remainingStock === 0
+            ? 'Maximum Stock Added'
+            : `Add to Bag — ${formatPrice(totalPrice)}`}
 
       </button>
 
@@ -383,20 +408,21 @@ export default function ProductInformation({
         >
 
           {feedback.type === 'success' ? (
-            <CheckCircle2
-              size={18}
-              className="mt-0.5 shrink-0"
-            />
+            <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
           ) : (
-            <AlertCircle
-              size={18}
-              className="mt-0.5 shrink-0"
-            />
+            <AlertCircle size={18} className="mt-0.5 shrink-0" />
           )}
-
           {feedback.message}
-
         </div>
+      )}
+
+      {feedback?.type === 'success' && (
+        <Link
+          to="/cart"
+          className="mt-3 block border border-brand-black px-5 py-4 text-center text-xs font-semibold uppercase tracking-widest transition-colors hover:bg-brand-black hover:text-white"
+        >
+          View Shopping Bag
+        </Link>
       )}
 
       {/* Shopping Benefits */}
