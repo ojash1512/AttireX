@@ -1,4 +1,6 @@
 
+import { lazy, Suspense } from 'react'
+
 import {
   BrowserRouter,
   Routes,
@@ -6,134 +8,162 @@ import {
 } from 'react-router-dom'
 
 import MainLayout from './layouts/MainLayout'
+import ErrorBoundary from './components/common/ErrorBoundary'
+import PageLoader from './components/common/PageLoader'
 
+// Homepage: eagerly loaded
 import Home from './pages/Home'
-import Shop from './pages/Shop'
-import Cart from './pages/Cart'
-import Wishlist from './pages/Wishlist'
 
-import Login from './pages/Login'
-import Register from './pages/Register'
-import ForgotPassword from './pages/ForgotPassword'
+// Product Catalogue
+const Shop = lazy(() => import('./pages/Shop'))
 
-import NotFound from './pages/NotFound'
-import ProductDetails from './pages/ProductDetails'
-import Checkout from './pages/Checkout'
-import OrderConfirmation from './pages/OrderConfirmation'
+const ProductDetails = lazy(
+  () => import('./pages/ProductDetails')
+)
 
-import AccountLayout from './components/account/AccountLayout'
+// Shopping
+const Cart = lazy(() => import('./pages/Cart'))
 
-import AccountOverview from './pages/account/AccountOverview'
-import AccountOrders from './pages/account/AccountOrders'
-import AccountProfile from './pages/account/AccountProfile'
-import AccountAddresses from './pages/account/AccountAddresses'
+const Wishlist = lazy(
+  () => import('./pages/Wishlist')
+)
+
+// Authentication
+const Login = lazy(() => import('./pages/Login'))
+
+const Register = lazy(
+  () => import('./pages/Register')
+)
+
+const ForgotPassword = lazy(
+  () => import('./pages/ForgotPassword')
+)
+
+// Checkout
+const Checkout = lazy(
+  () => import('./pages/Checkout')
+)
+
+const OrderConfirmation = lazy(
+  () => import('./pages/OrderConfirmation')
+)
+
+// Customer Account
+const AccountLayout = lazy(
+  () => import('./components/account/AccountLayout')
+)
+
+const AccountOverview = lazy(
+  () => import('./pages/account/AccountOverview')
+)
+
+const AccountOrders = lazy(
+  () => import('./pages/account/AccountOrders')
+)
+
+const AccountProfile = lazy(
+  () => import('./pages/account/AccountProfile')
+)
+
+const AccountAddresses = lazy(
+  () => import('./pages/account/AccountAddresses')
+)
+
+// Error Page
+const NotFound = lazy(
+  () => import('./pages/NotFound')
+)
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route element={<MainLayout />}>
 
-      <Routes>
+              <Route index element={<Home />} />
 
-        <Route element={<MainLayout />}>
+              <Route path="shop" element={<Shop />} />
 
-          <Route
-            index
-            element={<Home />}
-          />
+              <Route
+                path="new-arrivals"
+                element={<Shop />}
+              />
 
-          <Route
-            path="shop"
-            element={<Shop />}
-          />
+              <Route
+                path="collections"
+                element={<Shop />}
+              />
 
-          <Route
-            path="new-arrivals"
-            element={<Shop />}
-          />
+              <Route
+                path="product/:slug"
+                element={<ProductDetails />}
+              />
 
-          <Route
-            path="collections"
-            element={<Shop />}
-          />
+              <Route path="cart" element={<Cart />} />
 
-          <Route
-            path="product/:slug"
-            element={<ProductDetails />}
-          />
+              <Route
+                path="wishlist"
+                element={<Wishlist />}
+              />
 
-          <Route
-            path="cart"
-            element={<Cart />}
-          />
+              <Route path="login" element={<Login />} />
 
-          <Route
-            path="wishlist"
-            element={<Wishlist />}
-          />
+              <Route
+                path="register"
+                element={<Register />}
+              />
 
-          <Route
-            path="login"
-            element={<Login />}
-          />
+              <Route
+                path="forgot-password"
+                element={<ForgotPassword />}
+              />
 
-          <Route
-            path="register"
-            element={<Register />}
-          />
+              <Route
+                path="checkout"
+                element={<Checkout />}
+              />
 
-          <Route
-            path="forgot-password"
-            element={<ForgotPassword />}
-          />
+              <Route
+                path="order-confirmation/:orderId"
+                element={<OrderConfirmation />}
+              />
 
-          <Route
-            path="checkout"
-            element={<Checkout />}
-          />
+              <Route
+                path="account"
+                element={<AccountLayout />}
+              >
+                <Route
+                  index
+                  element={<AccountOverview />}
+                />
 
-          <Route
-            path="order-confirmation/:orderId"
-            element={<OrderConfirmation />}
-          />
+                <Route
+                  path="orders"
+                  element={<AccountOrders />}
+                />
 
-          {/* Customer Account Routes */}
+                <Route
+                  path="profile"
+                  element={<AccountProfile />}
+                />
 
-          <Route
-            path="account"
-            element={<AccountLayout />}
-          >
+                <Route
+                  path="addresses"
+                  element={<AccountAddresses />}
+                />
+              </Route>
 
-            <Route
-              index
-              element={<AccountOverview />}
-            />
+              <Route
+                path="*"
+                element={<NotFound />}
+              />
 
-            <Route
-              path="orders"
-              element={<AccountOrders />}
-            />
-
-            <Route
-              path="profile"
-              element={<AccountProfile />}
-            />
-
-            <Route
-              path="addresses"
-              element={<AccountAddresses />}
-            />
-
-          </Route>
-
-          <Route
-            path="*"
-            element={<NotFound />}
-          />
-
-        </Route>
-
-      </Routes>
-
-    </BrowserRouter>
+            </Route>
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </ErrorBoundary>
   )
 }
