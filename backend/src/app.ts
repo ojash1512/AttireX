@@ -1,5 +1,7 @@
 
 import express from 'express'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import cors from 'cors'
 import helmet from 'helmet'
 import morgan from 'morgan'
@@ -24,7 +26,12 @@ const app = express()
 
 app.disable('x-powered-by')
 
-app.use(helmet())
+if (env.NODE_ENV === 'production') app.set('trust proxy', 1)
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: { imgSrc: ["'self'", 'data:', 'https:'], styleSrc: ["'self'", "'unsafe-inline'"] },
+  },
+}))
 
 app.use(
   cors({
@@ -70,7 +77,7 @@ app.use(
 
 app.use(cookieParser())
 
-app.get('/', (_req, res) => {
+if (env.NODE_ENV !== 'production') app.get('/', (_req, res) => {
   res.status(200).json({
     success: true,
     message: 'Welcome to AttireX API',
@@ -86,6 +93,13 @@ app.use(
   apiRoutes
 )
 
+if (env.NODE_ENV === 'production') {
+  const frontend = fileURLToPath(new URL('../../frontend/dist/', import.meta.url))
+  app.use(express.static(frontend))
+  app.get(/^(?!\/api(?:\/|$)).*/, (_req, res) => {
+    res.sendFile(path.join(frontend, 'index.html'))
+  })
+}
 app.use(notFound)
 
 app.use(errorHandler)

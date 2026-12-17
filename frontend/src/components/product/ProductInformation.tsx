@@ -1,7 +1,6 @@
 
 import { Link } from 'react-router-dom'
 import { useCartStore } from '../../store/cartStore'
-import { getProductQuantity } from '../../utils/cartCalculations'
 import { useState } from 'react'
 
 import {
@@ -63,12 +62,10 @@ export default function ProductInformation({
   )
   const cartItems = useCartStore((state) => state.items)
 
-  const quantityInCart = getProductQuantity(
-    cartItems,
-    product.id
-  )
-  const remainingStock = Math.max(0, product.stock - quantityInCart)
-  
+  const variant = product.variants.find(v => v.color === selectedColor && v.size === selectedSize)
+  const quantityInCart = cartItems.filter(item => item.productId === product.id && item.color === selectedColor && item.size === selectedSize).reduce((n, item) => n + item.quantity, 0)
+  const remainingStock = Math.max(0, (selectedSize ? variant?.stock ?? 0 : product.stock) - quantityInCart)
+
   const discount = calculateDiscount(
     product.price,
     product.originalPrice
@@ -157,7 +154,7 @@ export default function ProductInformation({
       </h1>
 
       {/* Product Rating */}
-      <div className="mt-5 flex flex-wrap items-center gap-3">
+      {product.reviewCount > 0 && <div className="mt-5 flex flex-wrap items-center gap-3">
 
         <div
           className="flex items-center gap-1"
@@ -187,7 +184,7 @@ export default function ProductInformation({
           ({product.reviewCount} reviews)
         </span>
 
-      </div>
+      </div>}
 
       {/* Product Price */}
       <div className="mt-6 flex flex-wrap items-center gap-4">

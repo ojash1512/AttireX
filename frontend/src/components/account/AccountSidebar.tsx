@@ -1,17 +1,16 @@
 
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 
 import {
   LayoutDashboard,
   Package,
-  UserRound,
-  MapPin,
   Heart,
   ShoppingBag,
   ArrowUpRight,
 } from 'lucide-react'
 
-import { useAccountStore } from '../../store/accountStore'
+import { useAuthStore } from '../../store/authStore'
+import { useState } from 'react'
 
 const navigation = [
   {
@@ -26,16 +25,6 @@ const navigation = [
     icon: Package,
   },
   {
-    label: 'My Profile',
-    path: '/account/profile',
-    icon: UserRound,
-  },
-  {
-    label: 'Saved Addresses',
-    path: '/account/addresses',
-    icon: MapPin,
-  },
-  {
     label: 'My Wishlist',
     path: '/wishlist',
     icon: Heart,
@@ -48,9 +37,14 @@ const navigation = [
 ]
 
 export default function AccountSidebar() {
-  const profile = useAccountStore(
-    (state) => state.profile
-  )
+  const profile = useAuthStore(state => state.user)!
+  const signOut = useAuthStore(state => state.signOut)
+  const navigate = useNavigate()
+  const [error, setError] = useState('')
+  async function logout() {
+    try { await signOut(); navigate('/login', { replace: true }) }
+    catch { setError('Unable to sign out. Try again.') }
+  }
 
   const initials = profile.fullName
     .trim()
@@ -76,11 +70,11 @@ export default function AccountSidebar() {
         </h2>
 
         <p className="mt-2 break-all text-xs text-brand-muted">
-          {profile.email || 'AttireX Demo Customer'}
+          {profile.email}
         </p>
 
         <span className="mt-4 inline-block bg-neutral-100 px-3 py-2 text-[9px] font-semibold uppercase tracking-widest">
-          Demo Account
+          Customer Account
         </span>
 
       </div>
@@ -124,6 +118,9 @@ export default function AccountSidebar() {
       </nav>
 
       <div className="border-t border-neutral-200 p-5">
+        <button type="button" onClick={logout} className="mb-4 w-full bg-black text-white py-3 text-sm">Sign Out</button>
+        {error && <p role="alert" className="mb-3 text-red-700">{error}</p>
+        }
 
         <Link
           to="/shop"

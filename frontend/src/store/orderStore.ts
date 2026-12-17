@@ -1,34 +1,17 @@
-
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-
 import type { Order } from '../types/order'
 
 interface OrderState {
   orders: Order[]
   addOrder: (order: Order) => void
+  setOrders: (orders: Order[]) => void
   clearOrders: () => void
 }
 
-export const useOrderStore = create<OrderState>()(
-  persist(
-    (set) => ({
-      orders: [],
-
-      addOrder: (order) =>
-        set((state) => ({
-          orders: [order, ...state.orders],
-        })),
-
-      clearOrders: () =>
-        set({ orders: [] }),
-    }),
-    {
-      name: 'attirex-orders',
-
-      partialize: (state) => ({
-        orders: state.orders,
-      }),
-    }
-  )
-)
+// Personal order history lives on the server, never in localStorage.
+export const useOrderStore = create<OrderState>(set => ({
+  orders: [],
+  addOrder: order => set(state => ({ orders: [order, ...state.orders.filter(o => o.id !== order.id)] })),
+  setOrders: orders => set({ orders }),
+  clearOrders: () => set({ orders: [] }),
+}))

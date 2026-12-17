@@ -1,3 +1,4 @@
+import { useAuthStore } from '../store/authStore'
 
 import { useCartStore } from '../store/cartStore'
 import { getCartItemCount } from '../utils/cartCalculations'
@@ -21,6 +22,7 @@ const navigation = [
 ]
 
 export default function Navbar() {
+  const user = useAuthStore(state => state.user)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -113,7 +115,7 @@ export default function Navbar() {
           </button>
 
           <Link
-            to="/login"
+            to={user ? "/account" : "/login"}
             aria-label="My account"
             className="hidden transition-colors hover:text-neutral-500 sm:block"
           >
@@ -196,7 +198,7 @@ export default function Navbar() {
           <div className="mt-6 flex flex-col gap-5 border-t border-neutral-200 pt-6">
 
             <Link
-              to="/login"
+              to={user ? "/account" : "/login"}
               onClick={() => setMobileMenuOpen(false)}
               className="flex items-center gap-3 text-sm"
             >

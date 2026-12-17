@@ -14,13 +14,13 @@ const benefits = [
   },
   {
     icon: RefreshCw,
-    title: 'Easy Returns',
-    description: '14-day return policy',
+    title: 'Easy Shopping',
+    description: 'Browse and filter the catalogue',
   },
   {
     icon: ShieldCheck,
-    title: 'Secure Payments',
-    description: 'Safe and secure checkout',
+    title: 'Demo Checkout',
+    description: 'No actual payment or shipping',
   },
   {
     icon: BadgeCheck,
