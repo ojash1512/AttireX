@@ -65,7 +65,19 @@ const envSchema = z.object({
   }
 )
 
-const result = envSchema.safeParse({ ...process.env, CLIENT_URL: process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL })
+// Render-generated 256-bit secrets use base64; normalize to the existing hex format.
+function normalizeSecret(value: string | undefined): string | undefined {
+  return value && /^[A-Za-z0-9+/]{43}=$/.test(value)
+    ? Buffer.from(value, 'base64').toString('hex')
+    : value
+}
+
+const result = envSchema.safeParse({
+  ...process.env,
+  CLIENT_URL: process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL,
+  JWT_ACCESS_SECRET: normalizeSecret(process.env.JWT_ACCESS_SECRET),
+  JWT_REFRESH_SECRET: normalizeSecret(process.env.JWT_REFRESH_SECRET),
+})
 
 if (!result.success) {
   console.error('\nInvalid environment configuration:\n')

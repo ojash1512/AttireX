@@ -3,6 +3,7 @@ services:
     name: attirex-demo
     runtime: node
     plan: free
+    region: singapore
     buildCommand: npm ci --prefix frontend --include=dev && npm ci --prefix backend --include=dev && npm run db:generate --prefix backend && npm run build --prefix frontend && npm run build --prefix backend
     startCommand: npm run db:deploy --prefix backend && npm run db:seed --prefix backend && npm start --prefix backend
     healthCheckPath: /api/v1/health
@@ -16,9 +17,12 @@ services:
           name: attirex-demo-db
           property: connectionString
       - key: JWT_ACCESS_SECRET
-        sync: false
+        generateValue: true
       - key: JWT_REFRESH_SECRET
-        sync: false
+        generateValue: true
 databases:
   - name: attirex-demo-db
     plan: free
+    region: singapore
+    postgresMajorVersion: '16'
+    ipAllowList: []
