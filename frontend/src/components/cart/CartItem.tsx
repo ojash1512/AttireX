@@ -10,7 +10,6 @@ import { useCartStore } from '../../store/cartStore'
 import { useWishlistStore } from '../../store/wishlistStore'
 
 import { formatPrice } from '../../utils/formatters'
-import { getProductQuantity } from '../../utils/cartCalculations'
 
 import QuantitySelector from '../product/QuantitySelector'
 
@@ -22,10 +21,6 @@ export default function CartItem({
   item,
 }: CartItemProps) {
   const [error, setError] = useState('')
-
-  const items = useCartStore(
-    (state) => state.items
-  )
 
   const removeFromCart = useCartStore(
     (state) => state.removeFromCart
@@ -67,14 +62,7 @@ export default function CartItem({
     )
   }
 
-  const otherQuantity =
-    getProductQuantity(items, product.id) -
-    item.quantity
-
-  const maxQuantity = Math.max(
-    0,
-    product.stock - otherQuantity
-  )
+  const maxQuantity = product.variants.find(v => v.color === item.color && v.size === item.size)?.stock ?? 0
 
   const productLink = `/product/${product.slug}`
 

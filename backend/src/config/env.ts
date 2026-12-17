@@ -65,7 +65,7 @@ const envSchema = z.object({
   }
 )
 
-const result = envSchema.safeParse(process.env)
+const result = envSchema.safeParse({ ...process.env, CLIENT_URL: process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL })
 
 if (!result.success) {
   console.error('\nInvalid environment configuration:\n')

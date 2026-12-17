@@ -2,15 +2,14 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 
 import {
   Mail,
   ArrowRight,
-  Info,
-  CheckCircle2,
-  LayoutDashboard,
 } from 'lucide-react'
+
+import { useAuthStore } from '../store/authStore'
 
 import AuthLayout from '../components/auth/AuthLayout'
 import AuthInput from '../components/auth/AuthInput'
@@ -32,6 +31,10 @@ const initialForm: LoginForm = {
 }
 
 export default function Login() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const action = useAuthStore(state => state.signIn)
+  const [submitting, setSubmitting] = useState(false)
   const [form, setForm] =
     useState<LoginForm>(initialForm)
 
@@ -58,10 +61,11 @@ export default function Login() {
     setFeedback('')
   }
 
-  function handleSubmit(
+  async function handleSubmit(
     event: FormEvent<HTMLFormElement>
   ) {
     event.preventDefault()
+    if (submitting) return
 
     setFeedback('')
 
@@ -79,14 +83,16 @@ export default function Login() {
       return
     }
 
-    setFeedback(
-      'Login form validated successfully. Actual sign-in will be available after backend integration. You can explore the demo account below.'
-    )
-
-    setForm((previous) => ({
-      ...previous,
-      password: '',
-    }))
+    setSubmitting(true)
+    try {
+      await action(form.email, form.password)
+      const from = location.state?.from
+      navigate(typeof from === 'string' && /^\/(checkout|account(?:\/.*)?|order-confirmation\/[^/]+)$/.test(from) ? from : '/account', { replace: true })
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : 'Unable to complete request.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -127,39 +133,9 @@ export default function Login() {
           }
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-
-          <label className="flex cursor-pointer items-center gap-2">
-
-            <input
-              type="checkbox"
-              checked={form.rememberMe}
-              onChange={(event) =>
-                updateField(
-                  'rememberMe',
-                  event.target.checked
-                )
-              }
-              className="h-4 w-4 accent-black"
-            />
-
-            <span className="text-xs text-brand-muted">
-              Remember me
-            </span>
-
-          </label>
-
-          <Link
-            to="/forgot-password"
-            className="text-xs font-medium underline underline-offset-4 hover:text-brand-muted"
-          >
-            Forgot password?
-          </Link>
-
-        </div>
-
         <button
           type="submit"
+          disabled={submitting}
           className="flex w-full items-center justify-center gap-3 bg-brand-black px-5 py-5 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-neutral-700"
         >
 
@@ -172,13 +148,8 @@ export default function Login() {
         {feedback && (
           <div
             role="status"
-            className="flex items-start gap-3 border border-green-200 bg-green-50 p-4 text-xs leading-6 text-green-800"
+            className="flex items-start gap-3 border border-red-200 bg-red-50 p-4 text-xs leading-6 text-red-800"
           >
-
-            <CheckCircle2
-              size={19}
-              className="shrink-0"
-            />
 
             <p>{feedback}</p>
 
@@ -205,54 +176,6 @@ export default function Login() {
       >
         Create an Account
       </Link>
-
-      {/* Demo Account Access */}
-
-      <div className="mt-7 border border-neutral-200 bg-[#eeeae3] p-5">
-
-        <div className="flex items-center gap-3">
-
-          <LayoutDashboard size={21} />
-
-          <h2 className="text-sm font-semibold">
-            Explore AttireX
-          </h2>
-
-        </div>
-
-        <p className="mt-3 text-xs leading-6 text-brand-muted">
-          Preview the customer dashboard,
-          order history, profile and saved
-          addresses without creating an account.
-        </p>
-
-        <Link
-          to="/account"
-          className="mt-5 flex w-full items-center justify-center gap-3 bg-brand-black px-4 py-4 text-[10px] font-semibold uppercase tracking-widest text-white hover:bg-neutral-700"
-        >
-
-          Explore Demo Account
-
-          <ArrowRight size={16} />
-
-        </Link>
-
-      </div>
-
-      <div className="mt-6 flex items-start gap-3 bg-neutral-100 p-4">
-
-        <Info
-          size={18}
-          className="shrink-0 text-brand-muted"
-        />
-
-        <p className="text-xs leading-6 text-brand-muted">
-          Authentication is currently in demo mode.
-          No credentials are saved or transmitted.
-          Remember me is a UI preview only.
-        </p>
-
-      </div>
 
     </AuthLayout>
   )

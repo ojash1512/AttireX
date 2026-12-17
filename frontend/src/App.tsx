@@ -1,5 +1,8 @@
 
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { loadCatalogue } from './services/catalogue'
+import { useAuthStore } from './store/authStore'
+import RequireAuth from './components/auth/RequireAuth'
 
 import {
   BrowserRouter,
@@ -35,9 +38,6 @@ const Register = lazy(
   () => import('./pages/Register')
 )
 
-const ForgotPassword = lazy(
-  () => import('./pages/ForgotPassword')
-)
 
 // Checkout
 const Checkout = lazy(
@@ -61,20 +61,22 @@ const AccountOrders = lazy(
   () => import('./pages/account/AccountOrders')
 )
 
-const AccountProfile = lazy(
-  () => import('./pages/account/AccountProfile')
-)
 
-const AccountAddresses = lazy(
-  () => import('./pages/account/AccountAddresses')
-)
 
 // Error Page
 const NotFound = lazy(
   () => import('./pages/NotFound')
 )
 
+let boot: Promise<unknown> | undefined
 export default function App() {
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  useEffect(() => {
+    boot ??= Promise.all([loadCatalogue(), useAuthStore.getState().restore()])
+    boot.then(() => setStatus('ready'), () => setStatus('error'))
+  }, [])
+  if (status === 'loading') return <PageLoader />
+  if (status === 'error') return <main className="min-h-screen grid place-content-center gap-4 px-6 text-center"><h1 className="text-3xl font-display">Unable to load AttireX</h1><p>Please try again in a moment.</p><button className="bg-black text-white px-6 py-3" onClick={() => window.location.reload()}>Retry</button></main>
   return (
     <ErrorBoundary>
       <BrowserRouter>
@@ -116,23 +118,18 @@ export default function App() {
               />
 
               <Route
-                path="forgot-password"
-                element={<ForgotPassword />}
-              />
-
-              <Route
                 path="checkout"
-                element={<Checkout />}
+                element={<RequireAuth><Checkout /></RequireAuth>}
               />
 
               <Route
                 path="order-confirmation/:orderId"
-                element={<OrderConfirmation />}
+                element={<RequireAuth><OrderConfirmation /></RequireAuth>}
               />
 
               <Route
                 path="account"
-                element={<AccountLayout />}
+                element={<RequireAuth><AccountLayout /></RequireAuth>}
               >
                 <Route
                   index
@@ -142,16 +139,6 @@ export default function App() {
                 <Route
                   path="orders"
                   element={<AccountOrders />}
-                />
-
-                <Route
-                  path="profile"
-                  element={<AccountProfile />}
-                />
-
-                <Route
-                  path="addresses"
-                  element={<AccountAddresses />}
                 />
               </Route>
 

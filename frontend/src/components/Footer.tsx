@@ -3,9 +3,7 @@ import { Link } from 'react-router-dom'
 import {
   ArrowUpRight,
   ArrowUp,
-  CreditCard,
-  Smartphone,
-  Wallet,
+  Banknote,
 } from 'lucide-react'
 
 const footerSections = [
@@ -29,18 +27,14 @@ const footerSections = [
   {
     title: 'Your Account',
     links: [
-      { name: 'My Account', path: '/login' },
+      { name: 'My Account', path: '/account' },
       { name: 'My Wishlist', path: '/wishlist' },
       { name: 'Shopping Bag', path: '/cart' },
     ],
   },
 ]
 
-const paymentMethods = [
-  { icon: CreditCard, name: 'Cards' },
-  { icon: Smartphone, name: 'UPI' },
-  { icon: Wallet, name: 'Wallets' },
-]
+const paymentMethods = [{ icon: Banknote, name: 'Cash on Delivery (Demo)' }]
 
 export default function Footer() {
   const currentYear = new Date().getFullYear()
@@ -70,10 +64,10 @@ export default function Footer() {
             </p>
 
             <Link
-              to="/#newsletter"
+              to="/shop"
               className="mt-6 inline-flex items-center gap-2 border-b border-neutral-500 pb-1 text-xs font-medium uppercase tracking-widest transition-colors hover:text-brand-sand"
             >
-              Join Our Community
+              Browse Collection
               <ArrowUpRight size={15} />
             </Link>
 
@@ -122,16 +116,16 @@ export default function Footer() {
               </p>
 
               <p className="mt-2 text-[10px] text-neutral-500">
-                Designed for the modern man.
+                Student portfolio demonstration. No real orders, payments or delivery.
               </p>
 
             </div>
 
-            {/* Planned Payment Methods */}
+            {/* Demo Payment Method */}
             <div>
 
               <p className="mb-2 text-[10px] uppercase tracking-widest text-neutral-500">
-                Planned Payment Methods
+                Demo Payment Method
               </p>
 
               <div className="flex flex-wrap items-center gap-2">

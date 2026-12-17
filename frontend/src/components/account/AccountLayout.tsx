@@ -6,7 +6,6 @@ import {
 
 import {
   ChevronRight,
-  Info,
 } from 'lucide-react'
 
 import AccountSidebar from './AccountSidebar'
@@ -48,26 +47,6 @@ export default function AccountLayout() {
 
         <p className="mt-4 text-sm text-brand-muted">
           Manage your personal AttireX experience.
-        </p>
-
-      </div>
-
-      {/* Demo Notice */}
-
-      <div className="mt-6 flex items-start gap-3 border border-neutral-200 bg-neutral-100 p-4">
-
-        <Info
-          size={19}
-          className="shrink-0"
-        />
-
-        <p className="text-xs leading-6 text-brand-muted">
-          This is a local demo account.
-          Profile information, addresses and orders
-          are stored on this browser.
-          Real authentication and private customer
-          accounts will be added during backend
-          development.
         </p>
 
       </div>

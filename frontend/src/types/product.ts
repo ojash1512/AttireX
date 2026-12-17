@@ -28,6 +28,7 @@ export interface Product {
   sizes: string[]
   rating: number
   reviewCount: number
+  variants: { id: string; sku: string; size: string; color: string; stock: number }[]
   stock: number
   badge?: ProductBadge
   isFeatured: boolean
