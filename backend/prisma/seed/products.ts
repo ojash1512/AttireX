@@ -48,13 +48,6 @@ const clothingSizes = ['S', 'M', 'L', 'XL']
 const extendedSizes = ['S', 'M', 'L', 'XL', 'XXL']
 const trouserSizes = ['28', '30', '32', '34', '36']
 
-const images = {
-  shirts: '/images/categories/shirts.jpg',
-  tshirts: '/images/categories/t-shirts.jpg',
-  trousers: '/images/categories/trousers.jpg',
-  outerwear: '/images/categories/outerwear.jpg',
-}
-
 function generateVariants(
   productSku: string,
   productColors: ProductColorSeed[],
@@ -105,7 +98,7 @@ export const productSeeds: ProductSeed[] = [
       'A timeless linen shirt designed for breathable comfort, relaxed sophistication and versatile everyday styling.',
     price: 1499,
     originalPrice: 1999,
-    images: [images.shirts],
+    images: ['/images/products/classic-linen-shirt.webp'],
     badge: 'Bestseller',
     isFeatured: true,
     isNewArrival: false,
@@ -126,7 +119,7 @@ export const productSeeds: ProductSeed[] = [
       'A contemporary oversized cotton T-shirt featuring a relaxed silhouette and effortless streetwear styling.',
     price: 899,
     originalPrice: 1299,
-    images: [images.tshirts],
+    images: ['/images/products/oversized-cotton-tee.webp'],
     badge: 'New',
     isFeatured: true,
     isNewArrival: true,
@@ -147,7 +140,7 @@ export const productSeeds: ProductSeed[] = [
       'Refined tailored trousers combining a structured silhouette with everyday comfort and modern versatility.',
     price: 1799,
     originalPrice: 2299,
-    images: [images.trousers],
+    images: ['/images/products/tailored-trousers.webp'],
     isFeatured: true,
     isNewArrival: false,
     isActive: true,
@@ -167,7 +160,7 @@ export const productSeeds: ProductSeed[] = [
       'A statement jacket designed to elevate modern wardrobes with clean detailing and versatile layering.',
     price: 2999,
     originalPrice: 3999,
-    images: [images.outerwear],
+    images: ['/images/products/signature-jacket.webp'],
     badge: 'Sale',
     isFeatured: true,
     isNewArrival: false,
@@ -187,7 +180,7 @@ export const productSeeds: ProductSeed[] = [
     description:
       'A classic Oxford shirt offering a polished appearance for casual occasions and smart everyday dressing.',
     price: 1299,
-    images: [images.shirts],
+    images: ['/images/products/oxford-essential-shirt.webp'],
     badge: 'New',
     isFeatured: false,
     isNewArrival: true,
@@ -208,7 +201,7 @@ export const productSeeds: ProductSeed[] = [
       'An understated relaxed-fit T-shirt designed for comfortable everyday wear and effortless casual outfits.',
     price: 799,
     originalPrice: 999,
-    images: [images.tshirts],
+    images: ['/images/products/relaxed-fit-tee.webp'],
     isFeatured: false,
     isNewArrival: false,
     isActive: true,
@@ -227,7 +220,7 @@ export const productSeeds: ProductSeed[] = [
     description:
       'Versatile chinos designed for everyday comfort, contemporary styling and smart-casual occasions.',
     price: 1599,
-    images: [images.trousers],
+    images: ['/images/products/everyday-chinos.webp'],
     badge: 'New',
     isFeatured: false,
     isNewArrival: true,
@@ -248,7 +241,7 @@ export const productSeeds: ProductSeed[] = [
       'A modern bomber jacket featuring an urban-inspired silhouette and versatile styling for casual layering.',
     price: 2499,
     originalPrice: 3299,
-    images: [images.outerwear],
+    images: ['/images/products/urban-bomber-jacket.webp'],
     badge: 'Sale',
     isFeatured: false,
     isNewArrival: false,
@@ -268,7 +261,7 @@ export const productSeeds: ProductSeed[] = [
     description:
       'A refined casual shirt that balances contemporary design with comfortable and versatile everyday styling.',
     price: 1699,
-    images: [images.shirts],
+    images: ['/images/products/premium-casual-shirt.webp'],
     isFeatured: false,
     isNewArrival: true,
     isActive: true,
@@ -287,7 +280,7 @@ export const productSeeds: ProductSeed[] = [
     description:
       'A minimalist crew-neck T-shirt designed as a dependable wardrobe essential for everyday outfits.',
     price: 699,
-    images: [images.tshirts],
+    images: ['/images/products/essential-crew-neck.webp'],
     isFeatured: false,
     isNewArrival: false,
     isActive: true,
@@ -307,7 +300,7 @@ export const productSeeds: ProductSeed[] = [
       'Contemporary pleated trousers combining a relaxed silhouette with refined tailoring and versatile styling.',
     price: 1899,
     originalPrice: 2499,
-    images: [images.trousers],
+    images: ['/images/products/relaxed-pleated-pants.webp'],
     badge: 'New',
     isFeatured: false,
     isNewArrival: true,
@@ -328,7 +321,7 @@ export const productSeeds: ProductSeed[] = [
       'A sophisticated overcoat inspired by timeless tailoring, designed to complement refined layered outfits.',
     price: 3999,
     originalPrice: 4999,
-    images: [images.outerwear],
+    images: ['/images/products/heritage-overcoat.webp'],
     badge: 'New',
     isFeatured: false,
     isNewArrival: true,
