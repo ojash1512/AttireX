@@ -29,14 +29,15 @@ import ProductAccordion from './ProductAccordion'
 
 interface ProductInformationProps {
   product: Product
+  selectedColor: string
+  onColorChange: (color: string) => void
 }
 
 export default function ProductInformation({
   product,
+  selectedColor,
+  onColorChange,
 }: ProductInformationProps) {
-  const [selectedColor, setSelectedColor] = useState(
-    product.colors[0]?.name ?? ''
-  )
 
   const [selectedSize, setSelectedSize] = useState('')
 
@@ -243,7 +244,7 @@ export default function ProductInformation({
                 aria-label={`Select ${color.name}`}
                 aria-pressed={isSelected}
                 onClick={() => {
-                  setSelectedColor(color.name)
+                  onColorChange(color.name)
                   setFeedback(null)
                 }}
                 className={`flex h-11 w-11 items-center justify-center rounded-full border transition-all ${

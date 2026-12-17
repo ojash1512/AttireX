@@ -9,6 +9,7 @@ import { products } from '../../data/products'
 import { useCartStore } from '../../store/cartStore'
 import { useWishlistStore } from '../../store/wishlistStore'
 
+import { getProductImageForColor } from '../../utils/productImages'
 import { formatPrice } from '../../utils/formatters'
 
 import QuantitySelector from '../product/QuantitySelector'
@@ -97,8 +98,8 @@ export default function CartItem({
         >
 
           <img
-            src={product.images[0]}
-            alt={product.name}
+            src={getProductImageForColor(product, item.color)}
+            alt={`${product.name} - ${item.color}`}
             className="aspect-[3/4] w-full object-cover transition-transform duration-500 hover:scale-105"
           />
 

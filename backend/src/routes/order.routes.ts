@@ -114,7 +114,9 @@ router.post('/', async (req, res) => {
       subtotal += Math.round(price * 100) * item.quantity
       lines.push({
         productName: variant.product.name, productSlug: variant.product.slug,
-        productImage: variant.product.images[0], sku: variant.sku,
+        productImage: variant.product.images.find(image => image.endsWith(
+          `/${variant.product.slug}-${variant.color.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')}.webp`
+        )) ?? variant.product.images[0], sku: variant.sku,
         color: variant.color, size: variant.size, quantity: item.quantity, price,
         variant: { connect: { id: variant.id } },
       })

@@ -1,5 +1,5 @@
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import {
   Link,
@@ -14,6 +14,7 @@ import {
 
 import { products } from '../data/products'
 import { categories } from '../data/categories'
+import { getProductImageForColor, getProductColorForImage } from '../utils/productImages'
 
 import ProductGallery from '../components/product/ProductGallery'
 import ProductInformation from '../components/product/ProductInformation'
@@ -21,6 +22,7 @@ import RelatedProducts from '../components/product/RelatedProducts'
 
 export default function ProductDetails() {
   const { slug } = useParams<{ slug: string }>()
+  const [selection, setSelection] = useState<{ productId: string; color: string; image: string } | null>(null)
 
   const product = products.find(
     (item) => item.slug === slug
@@ -84,6 +86,22 @@ export default function ProductDetails() {
     )
   }
 
+  const currentSelection = selection?.productId === product.id ? selection : null
+  const selectedColor = currentSelection?.color
+    ?? getProductColorForImage(product, product.images[0] ?? '')
+    ?? product.colors[0]?.name ?? ''
+  const activeImage = currentSelection?.image ?? getProductImageForColor(product, selectedColor)
+
+  function selectColor(color: string) {
+    if (!product) return
+    setSelection({ productId: product.id, color, image: getProductImageForColor(product, color) })
+  }
+
+  function selectImage(image: string) {
+    if (!product) return
+    setSelection({ productId: product.id, color: getProductColorForImage(product, image) ?? selectedColor, image })
+  }
+
   return (
     <>
 
@@ -145,6 +163,8 @@ export default function ProductDetails() {
               key={product.id}
               images={product.images}
               productName={product.name}
+              activeImage={activeImage}
+              onImageChange={selectImage}
             />
 
           </div>
@@ -155,6 +175,8 @@ export default function ProductDetails() {
             <ProductInformation
               key={product.id}
               product={product}
+              selectedColor={selectedColor}
+              onColorChange={selectColor}
             />
 
           </div>

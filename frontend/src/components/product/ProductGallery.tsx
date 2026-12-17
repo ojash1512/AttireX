@@ -10,30 +10,29 @@ import {
 interface ProductGalleryProps {
   images: string[]
   productName: string
+  activeImage: string
+  onImageChange: (image: string) => void
 }
 
 export default function ProductGallery({
   images,
   productName,
+  activeImage,
+  onImageChange,
 }: ProductGalleryProps) {
-  const [activeIndex, setActiveIndex] = useState(0)
   const [zoomOpen, setZoomOpen] = useState(false)
 
   const dialogRef = useRef<HTMLDialogElement>(null)
 
-  const activeImage = images[activeIndex]
+  const activeIndex = Math.max(0, images.indexOf(activeImage))
+  const displayedImage = images[activeIndex]
 
   function nextImage() {
-    setActiveIndex(
-      (index) => (index + 1) % images.length
-    )
+    onImageChange(images[(activeIndex + 1) % images.length])
   }
 
   function previousImage() {
-    setActiveIndex(
-      (index) =>
-        (index - 1 + images.length) % images.length
-    )
+    onImageChange(images[(activeIndex - 1 + images.length) % images.length])
   }
 
   useEffect(() => {
@@ -63,7 +62,7 @@ export default function ProductGallery({
       <div className="group relative aspect-[3/4] overflow-hidden bg-neutral-200">
 
         <img
-          src={activeImage}
+          src={displayedImage}
           alt={`${productName} - View ${activeIndex + 1}`}
           className="h-full w-full object-cover"
         />
@@ -117,7 +116,7 @@ export default function ProductGallery({
               type="button"
               aria-label={`View product image ${index + 1}`}
               aria-pressed={activeIndex === index}
-              onClick={() => setActiveIndex(index)}
+              onClick={() => onImageChange(image)}
               className={`aspect-[3/4] overflow-hidden border-2 transition-colors ${
                 activeIndex === index
                   ? 'border-brand-black'
@@ -156,7 +155,7 @@ export default function ProductGallery({
           </button>
 
           <img
-            src={activeImage}
+            src={displayedImage}
             alt={productName}
             className="max-h-full max-w-full object-contain"
           />

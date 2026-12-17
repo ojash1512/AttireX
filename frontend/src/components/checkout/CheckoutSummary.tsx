@@ -11,6 +11,7 @@ import type {
 } from '../../types/order'
 
 import { calculateCartTotals } from '../../utils/cartCalculations'
+import { getProductImageForColor } from '../../utils/productImages'
 import { formatPrice } from '../../utils/formatters'
 
 import { EXPRESS_DELIVERY_CHARGE } from './DeliveryOptions'
@@ -88,8 +89,8 @@ export default function CheckoutSummary({
               <div className="relative w-16 shrink-0 sm:w-20">
 
                 <img
-                  src={product.images[0]}
-                  alt={product.name}
+                  src={getProductImageForColor(product, item.color)}
+                  alt={`${product.name} - ${item.color}`}
                   className="aspect-[3/4] w-full object-cover"
                 />
 
