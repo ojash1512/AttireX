@@ -2,16 +2,16 @@
 import { Router } from 'express'
 
 import { env } from '../config/env.js'
-
-import {
-  healthCheck,
-} from '../controllers/health.controller.js'
-
+import { healthCheck } from '../controllers/health.controller.js'
 import { ApiResponse } from '../utils/ApiResponse.js'
 
 import authRoutes from './auth.routes.js'
+import categoryRoutes from './category.routes.js'
+import productRoutes from './product.routes.js'
 
 const router = Router()
+
+const basePath = `/api/${env.API_VERSION}`
 
 router.get('/', (_req, res) => {
   res.status(200).json(
@@ -22,34 +22,45 @@ router.get('/', (_req, res) => {
         version: env.API_VERSION,
 
         endpoints: {
-          health:
-            `/api/${env.API_VERSION}/health`,
+          health: `${basePath}/health`,
 
           authentication: {
-            register:
-              `/api/${env.API_VERSION}/auth/register`,
+            register: `${basePath}/auth/register`,
+            login: `${basePath}/auth/login`,
+            refresh: `${basePath}/auth/refresh`,
+            logout: `${basePath}/auth/logout`,
+            profile: `${basePath}/auth/me`,
+          },
 
-            login:
-              `/api/${env.API_VERSION}/auth/login`,
+          categories: {
+            list: `${basePath}/categories`,
+            details: `${basePath}/categories/:slug`,
+          },
 
-            refresh:
-              `/api/${env.API_VERSION}/auth/refresh`,
-
-            logout:
-              `/api/${env.API_VERSION}/auth/logout`,
-
-            profile:
-              `/api/${env.API_VERSION}/auth/me`,
+          products: {
+            list: `${basePath}/products`,
+            featured: `${basePath}/products/featured`,
+            newArrivals: `${basePath}/products/new-arrivals`,
+            details: `${basePath}/products/:slug`,
+            related: `${basePath}/products/:slug/related`,
           },
         },
       },
-      'Welcome to AttireX REST API'
-    )
+      'Welcome to AttireX API',
+    ),
   )
 })
 
+// Health check
 router.get('/health', healthCheck)
 
+// Authentication routes
 router.use('/auth', authRoutes)
+
+// Category routes
+router.use('/categories', categoryRoutes)
+
+// Product routes
+router.use('/products', productRoutes)
 
 export default router
