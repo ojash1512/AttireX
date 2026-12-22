@@ -6,9 +6,9 @@ AttireX is a modern men's fashion e-commerce portfolio project built with React,
 
 **[Watch the 36-second desktop demo (1080p MP4)](./docs/demo/attirex-demo.mp4)** · **[Open the live application](https://attirex-demo.onrender.com/)**
 
-[![AttireX demo: storefront, filters, product options, wishlist, cart and checkout sign-in](./docs/demo/attirex-preview.gif)](./docs/demo/attirex-demo.mp4)
+[![AttireX demo: storefront, filters, product options, wishlist, cart and checkout sign-in](./docs/demo/attirex-preview.webp)](./docs/demo/attirex-demo.mp4)
 
-The video is a continuous recording of the deployed website, showing real mouse movement, scrolling, search and filters, product options, the wishlist, cart, and checkout sign-in. The GIF plays directly in this README, and the MP4 is hosted in this repository, so neither requires the Render application to start.
+The video is a continuous recording of the deployed website, showing real mouse movement, scrolling, search and filters, product options, the wishlist, cart, and checkout sign-in. The smooth animated preview plays directly in this README; click it to watch the full-resolution MP4. Both files are hosted in this repository, so neither requires the Render application to start.
 
 > The live application uses a Render free instance and may take a moment to wake up after inactivity. AttireX is a student portfolio demonstration: no real purchases, payments or deliveries take place.
 
