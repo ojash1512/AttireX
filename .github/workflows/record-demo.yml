@@ -1,0 +1,131 @@
+name: Record AttireX desktop demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [demo/desktop-walkthrough]
+    paths: ['.github/workflows/record-demo.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser recording dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/attirex" --no-audit --no-fund playwright@1.52.0
+          "$RUNNER_TEMP/attirex/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Record actual website interactions
+        run: |
+          cat > "$RUNNER_TEMP/attirex/record.mjs" <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+
+          const browser = await chromium.launch({ headless: true });
+          const url = 'https://attirex-demo.onrender.com/';
+          const warmup = await browser.newPage();
+          await warmup.goto(url, { waitUntil: 'domcontentloaded', timeout: 120000 });
+          await warmup.getByRole('heading', { name: /Style Beyond Ordinary/i }).waitFor({ timeout: 120000 });
+          await warmup.close();
+
+          const context = await browser.newContext({
+            viewport: { width: 1920, height: 1080 },
+            deviceScaleFactor: 1,
+            recordVideo: { dir: process.env.RUNNER_TEMP + '/attirex-raw', size: { width: 1920, height: 1080 } }
+          });
+
+          // Include the usual desktop pointer, which headless video normally omits.
+          await context.addInitScript(() => {
+            window.addEventListener('DOMContentLoaded', () => {
+              const pointer = document.createElement('div');
+              pointer.style.cssText = 'position:fixed;top:0;left:0;z-index:2147483647;width:20px;height:25px;pointer-events:none;transform:translate(700px,450px);';
+              pointer.innerHTML = '<svg width="20" height="25" viewBox="0 0 20 25" xmlns="http://www.w3.org/2000/svg"><path d="M2 1 L2 19 L7 14 L11 23 L14 21 L10 12 L18 12 Z" fill="white" stroke="#181818" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+              document.body.appendChild(pointer);
+              document.addEventListener('mousemove', e => {
+                pointer.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
+              }, { passive:true });
+            });
+          });
+          const page = await context.newPage();
+          const pause = (ms = 850) => page.waitForTimeout(ms);
+          async function click(locator) {
+            await locator.waitFor({ state: 'visible', timeout: 20000 });
+            await locator.scrollIntoViewIfNeeded();
+            const box = await locator.boundingBox();
+            if (!box) throw new Error('Target has no bounding box');
+            await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 22 });
+            await pause(220);
+            await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+            await pause();
+          }
+
+          try {
+            await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 120000 });
+            await page.getByRole('heading', { name: /Style Beyond Ordinary/i }).waitFor({ timeout: 120000 });
+            await page.evaluate(() => document.fonts.ready);
+            await pause(1400);
+            await page.mouse.move(1110, 670, { steps: 18 });
+            await page.mouse.wheel(0, 600);
+            await pause(1500);
+            await page.mouse.wheel(0, 610);
+            await pause(1400);
+            await page.mouse.wheel(0, -1600);
+            await pause(1100);
+            await click(page.getByRole('link', { name: 'Shop', exact: true }).first());
+            await page.getByRole('heading', { name: /Shop All/i }).waitFor();
+            await pause(1200);
+            await click(page.getByRole('checkbox', { name: /^Shirts\b/i }).first());
+            await pause(900);
+            const search = page.getByRole('searchbox', { name: 'Search products', exact: true }).first();
+            await click(search);
+            await search.pressSequentially('linen', { delay: 150 });
+            await pause(1600);
+            const linen = page.getByRole('link', { name: 'Classic Linen Shirt', exact: true }).first();
+            await click(linen);
+            await page.getByRole('heading', { name: 'Classic Linen Shirt', exact: true }).waitFor();
+            await pause(1100);
+            await click(page.getByRole('button', { name: 'Select Black', exact: true }));
+            await click(page.getByRole('button', { name: 'M', exact: true }));
+            await page.mouse.wheel(0, 370);
+            await pause(850);
+            await click(page.getByRole('button', { name: /Add to Wishlist/i }).first());
+            await click(page.getByRole('button', { name: /Add to Bag/i }).first());
+            await pause(1400);
+            await click(page.getByRole('link', { name: /Shopping bag, [1-9]/i }).first());
+            await page.getByRole('heading', { name: /Your Shopping Bag/i }).waitFor();
+            await pause(1800);
+            await click(page.getByRole('link', { name: /Proceed to Checkout/i }).or(page.getByRole('button', { name: /Proceed to Checkout/i })).first());
+            await page.getByRole('heading', { name: /Sign In|Welcome Back/i }).first().waitFor({ timeout: 15000 });
+            await pause(2200);
+            const video = page.video();
+            await context.close();
+            await fs.copyFile(await video.path(), process.env.RUNNER_TEMP + '/attirex-desktop.webm');
+          } finally {
+            await browser.close();
+          }
+          JS
+          node "$RUNNER_TEMP/attirex/record.mjs"
+      - name: Export MP4 and README GIF
+        run: |
+          mkdir -p docs/demo
+          ffmpeg -hide_banner -loglevel error -y -i "$RUNNER_TEMP/attirex-desktop.webm" -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p -movflags +faststart -an docs/demo/attirex-demo.mp4
+          ffmpeg -hide_banner -loglevel error -y -i docs/demo/attirex-demo.mp4 -vf "fps=8,scale=760:-2:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" -loop 0 docs/demo/attirex-preview.gif
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 docs/demo/attirex-demo.mp4
+      - name: Upload the recording for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: attirex-desktop-demo
+          path: |
+            docs/demo/attirex-demo.mp4
+            docs/demo/attirex-preview.gif
+          retention-days: 7
+          if-no-files-found: error
