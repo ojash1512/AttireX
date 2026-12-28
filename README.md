@@ -1,73 +1,50 @@
-# AttireX — Full-Stack E-Commerce Platform
+# AttireX
 
-AttireX is a modern men's fashion e-commerce portfolio project built with React, TypeScript, Node.js, Express and PostgreSQL.
+A responsive full-stack menswear e-commerce application for a B.Tech CSE portfolio. This is a demonstration storefront, not an operating retailer: no real payments or shipments are made. Use fictional customer and shipping information.
 
-## Demo
+## Core features
 
-**[Watch the 36-second desktop demo (1080p MP4)](./docs/demo/attirex-demo.mp4)** · **[Open the live application](https://attirex-demo.onrender.com/)**
+- Customer registration, sign-in and sign-out using HTTP-only authentication cookies.
+- Database-backed product catalogue, product detail pages, search, filters and sorting.
+- Shopping cart and coupon calculation.
+- Cash-on-delivery demo checkout with server-side validation, transactional stock deduction, and idempotent order creation.
+- Private customer order history.
+- Responsive React interface.
 
-[![AttireX demo: storefront, filters, product options, wishlist, cart and checkout sign-in](./docs/demo/attirex-preview.webp)](./docs/demo/attirex-demo.mp4)
+## Technology
 
-The video is a continuous recording of the deployed website, showing real mouse movement, scrolling, search and filters, product options, the wishlist, cart, and checkout sign-in. The smooth animated preview plays directly in this README; click it to watch the full-resolution MP4. Both files are hosted in this repository, so neither requires the Render application to start.
+React, TypeScript, Vite, Zustand, Express, Node.js, PostgreSQL, Prisma, JWT.
 
-> The live application uses a Render free instance and may take a moment to wake up after inactivity. AttireX is a student portfolio demonstration: no real purchases, payments or deliveries take place.
+## Local setup
 
-## Features
+Use Node 24 and PostgreSQL. Create a local PostgreSQL database.
 
-- Responsive menswear storefront and curated collections
-- Product catalogue with search, category, price, size, colour and availability filters
-- Product details with image gallery, colour and size selection
-- Shopping bag with quantity controls, coupons and order totals
-- Wishlist and account sign-in / registration screens
-- Checkout sign-in gate and demo shopping flow
-- Express REST API, JWT authentication, and PostgreSQL persistence through Prisma
+1. Copy `backend/.env.example` to `backend/.env`. Set the database connection URL and two independent long random JWT secrets. For each secret use `node -p "require('crypto').randomBytes(64).toString('hex')"`.
+2. Run `npm ci --prefix backend` and `npm ci --prefix frontend`.
+3. Run `npm run db:generate --prefix backend`, `npm run db:deploy --prefix backend`, and `npm run db:seed --prefix backend`.
+4. Start the API with `npm run dev --prefix backend` and the frontend with `npm run dev --prefix frontend`.
+5. Browse http://localhost:5173. Vite proxies API requests to the local API.
 
-## Technology stack
+## Verification
 
-| Layer | Technologies |
-| --- | --- |
-| Frontend | React, TypeScript, Vite, Tailwind CSS |
-| State & data fetching | Zustand, TanStack React Query |
-| Backend | Node.js, Express.js, TypeScript |
-| Database | PostgreSQL, Prisma ORM |
-| Authentication & validation | JWT, bcrypt, Zod |
-| Deployment | Render |
-
-## Project structure
-
-```text
-AttireX/
-├── frontend/       React application
-├── backend/        Express API and Prisma schema
-└── docs/demo/      Recorded demo and animated preview
+```sh
+npm run typecheck --prefix backend
+npm run build --prefix frontend
+npm run lint --prefix frontend
 ```
 
-## Run locally
+A smoke test in `backend/scripts/smoke.mjs` verifies the complete API customer flow against an isolated database. Never run it against a live customer database. With a separate test API running on port 5500, run:
 
-Requirements: Node.js, npm and a PostgreSQL database.
+```sh
+ALLOW_TEST_ORDERS=yes node backend/scripts/smoke.mjs
+```
 
-1. Clone the repository.
-2. In `backend/`, copy `.env.example` to `.env`, configure the PostgreSQL connection and replace both JWT secret placeholders with strong, distinct secrets.
-3. Install backend dependencies, generate the Prisma client, apply migrations and start the API:
+On Windows PowerShell, set environment variables using `$env:ALLOW_TEST_ORDERS = "yes"` first.
 
-   ```bash
-   cd backend
-   npm ci
-   npm run db:generate
-   npm run db:migrate
-   npm run dev
-   ```
+## Deploy
 
-4. In a separate terminal, copy `frontend/.env.example` to `frontend/.env`, configure the API URL if needed and run:
+The included Render Blueprint creates one Node web service and one PostgreSQL database, both with free plans. The API serves the built React application under the same hostname, preventing cross-site cookie issues. Database migrations and idempotent seed data run on startup.
 
-   ```bash
-   cd frontend
-   npm ci
-   npm run dev
-   ```
+In the Render Dashboard, create a Blueprint from this repository and choose the branch containing `render.yaml`. Supply unique JWT secrets (64+ characters; see local setup), then confirm the free resources before deployment. Render provides `RENDER_EXTERNAL_URL`, which the API uses as the allowed client origin. Do not commit secrets. Free database instances are temporary; check the expiry and replace the database with a suitable persistent plan before relying on a long-lived resume link.
 
-The default local frontend URL is `http://localhost:5173` and API base URL is `http://localhost:5000/api/v1`.
-
-## Author
-
-Ojash Verma · [GitHub](https://github.com/ojash1512)
+The health check is `/api/v1/health`.

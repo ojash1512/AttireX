@@ -43,7 +43,7 @@ export default function OrderConfirmation() {
         </h1>
 
         <p className="mt-4 text-sm text-brand-muted">
-          This demo order is unavailable on this device.
+          This order is not available in your account.
         </p>
 
         <Link

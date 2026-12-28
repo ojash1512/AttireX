@@ -13,7 +13,6 @@ import type {
 import {
   COUPONS,
   getCartSubtotal,
-  getProductQuantity,
 } from '../utils/cartCalculations'
 
 interface CartState {
@@ -85,14 +84,12 @@ export const useCartStore = create<CartState>()(
 
         const items = get().items
 
-        const currentQuantity = getProductQuantity(
-          items,
-          product.id
-        )
+        const stock = product.variants.find(v => v.color === input.color && v.size === input.size)?.stock ?? 0
+        const currentQuantity = items.filter(item => item.productId === product.id && item.color === input.color && item.size === input.size).reduce((n, item) => n + item.quantity, 0)
 
         if (
           currentQuantity + input.quantity >
-          product.stock
+          stock
         ) {
           return {
             success: false,
@@ -192,16 +189,8 @@ export const useCartStore = create<CartState>()(
           }
         }
 
-        const otherQuantity =
-          getProductQuantity(
-            items,
-            cartItem.productId
-          ) - cartItem.quantity
-
-        if (
-          otherQuantity + quantity >
-          product.stock
-        ) {
+        const stock = product.variants.find(v => v.color === cartItem.color && v.size === cartItem.size)?.stock ?? 0
+        if (quantity > stock) {
           return {
             success: false,
             message:

@@ -11,7 +11,9 @@ import {
   AlertCircle,
 } from 'lucide-react'
 
-import { products } from '../data/products'
+import { api } from '../services/api'
+import { loadCatalogue } from '../services/catalogue'
+import { useAuthStore } from '../store/authStore'
 import { indianStates } from '../data/indianStates'
 
 import { useCartStore } from '../store/cartStore'
@@ -23,21 +25,17 @@ import type {
   DeliveryMethod,
   PaymentMethod,
   Order,
-  OrderItem,
 } from '../types/order'
 
 import { validateCheckout } from '../utils/checkoutValidation'
 
 import {
   calculateCartTotals,
-  getProductQuantity,
 } from '../utils/cartCalculations'
 
 import CheckoutInput from '../components/checkout/CheckoutInput'
 
-import DeliveryOptions, {
-  EXPRESS_DELIVERY_CHARGE,
-} from '../components/checkout/DeliveryOptions'
+import DeliveryOptions from '../components/checkout/DeliveryOptions'
 
 import PaymentOptions from '../components/checkout/PaymentOptions'
 import CheckoutSummary from '../components/checkout/CheckoutSummary'
@@ -57,11 +55,13 @@ const initialAddress: ShippingAddress = {
 
 export default function Checkout() {
   const navigate = useNavigate()
+  const user = useAuthStore(state => state.user)
+  const requestId = useRef<string | null>(null)
 
   const submittingRef = useRef(false)
 
   const [address, setAddress] =
-    useState<ShippingAddress>(initialAddress)
+    useState<ShippingAddress>({ ...initialAddress, email: user?.email ?? '' })
 
   const [errors, setErrors] =
     useState<CheckoutErrors>({})
@@ -116,7 +116,7 @@ export default function Checkout() {
     setOrderError('')
   }
 
-  function handlePlaceOrder(event: FormEvent) {
+  async function handlePlaceOrder(event: FormEvent) {
     event.preventDefault()
 
     if (submittingRef.current) return
@@ -148,133 +148,27 @@ export default function Checkout() {
       return
     }
 
-    const orderItems: OrderItem[] = []
-
-    for (const item of currentCart.items) {
-      const product = products.find(
-        (product) =>
-          product.id === item.productId
-      )
-
-      if (!product) {
-        setOrderError(
-          'A product is no longer available. Please review your bag.'
-        )
-        return
-      }
-
-      const validColor = product.colors.some(
-        (color) => color.name === item.color
-      )
-
-      const validSize = product.sizes.includes(
-        item.size
-      )
-
-      if (
-        !validColor ||
-        !validSize ||
-        !Number.isInteger(item.quantity) ||
-        item.quantity < 1 ||
-        getProductQuantity(
-          currentCart.items,
-          product.id
-        ) > product.stock
-      ) {
-        setOrderError(
-          `Please review the available stock and selected variant of ${product.name}.`
-        )
-        return
-      }
-
-      orderItems.push({
-        productId: product.id,
-        name: product.name,
-        slug: product.slug,
-        image: product.images[0] ?? '',
-        color: item.color,
-        size: item.size,
-        quantity: item.quantity,
-        price: product.price,
-      })
-    }
-
-    // Calculate final order amount
-
-    const finalTotals = calculateCartTotals(
-      currentCart.items,
-      currentCart.couponCode
-    )
-
-    const shipping =
-      deliveryMethod === 'express'
-        ? EXPRESS_DELIVERY_CHARGE
-        : finalTotals.shipping
-
-    const finalAmount =
-      finalTotals.subtotal -
-      finalTotals.discount +
-      shipping
-
     submittingRef.current = true
     setIsSubmitting(true)
-
+    requestId.current ??= crypto.randomUUID()
     try {
-      const orderId =
-        `AX-${crypto.randomUUID().toUpperCase()}`
-
-      const order: Order = {
-        id: orderId,
-
-        createdAt: new Date().toISOString(),
-
-        items: orderItems,
-
-        shippingAddress: {
-          ...address,
-          email: address.email.trim().toLowerCase(),
-          phone: address.phone.trim(),
-          firstName: address.firstName.trim(),
-          lastName: address.lastName.trim(),
-          address: address.address.trim(),
-          landmark: address.landmark.trim(),
-          city: address.city.trim(),
-          pinCode: address.pinCode.trim(),
-        },
-
-        deliveryMethod,
-        paymentMethod,
-
-        paymentStatus:
-          paymentMethod === 'cod'
-            ? 'pending'
-            : 'simulated',
-
-        status: 'confirmed',
-
-        subtotal: finalTotals.subtotal,
-        discount: finalTotals.discount,
-        shipping,
-        total: finalAmount,
-
-        couponCode: finalTotals.isCouponValid
-          ? currentCart.couponCode
-          : null,
-      }
-
+      const order = await api<Order>('/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          items: currentCart.items.map(({ productId, color, size, quantity }) => ({ productId, color, size, quantity })),
+          shippingAddress: address,
+          deliveryMethod,
+          paymentMethod,
+          couponCode: currentCart.couponCode,
+          requestId: requestId.current,
+        }),
+      }, true)
       addOrder(order)
-
       clearCart()
-
-      navigate(
-        `/order-confirmation/${orderId}`,
-        { replace: true }
-      )
-    } catch {
-      setOrderError(
-        'Unable to complete your demo order. Please try again.'
-      )
-
+      await loadCatalogue().catch(() => undefined)
+      navigate(`/order-confirmation/${order.id}`, { replace: true })
+    } catch (error) {
+      setOrderError(error instanceof Error ? error.message : 'Unable to complete order. Please try again.')
       submittingRef.current = false
       setIsSubmitting(false)
     }
@@ -351,7 +245,7 @@ export default function Checkout() {
         </h1>
 
         <p className="mt-4 text-sm text-brand-muted">
-          Complete your details to place your demo order.
+          Use fictional contact and shipping details. This academic demo saves test orders but does not collect payment or ship products.
         </p>
 
       </div>

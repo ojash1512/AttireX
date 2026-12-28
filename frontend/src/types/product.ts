@@ -44,7 +44,7 @@ export interface Product {
 
   rating: number
   reviewCount: number
-
+  variants: { id: string; sku: string; size: string; color: string; stock: number }[]
   stock: number
   inStock?: boolean
   variants?: ProductVariant[]

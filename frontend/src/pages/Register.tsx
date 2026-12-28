@@ -2,15 +2,16 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 
 import {
   UserRound,
   Mail,
   ArrowRight,
   CheckCircle2,
-  Info,
 } from 'lucide-react'
+
+import { useAuthStore } from '../store/authStore'
 
 import AuthLayout from '../components/auth/AuthLayout'
 import AuthInput from '../components/auth/AuthInput'
@@ -35,6 +36,10 @@ const initialForm: RegisterForm = {
 }
 
 export default function Register() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const action = useAuthStore(state => state.register)
+  const [submitting, setSubmitting] = useState(false)
   const [form, setForm] =
     useState<RegisterForm>(initialForm)
 
@@ -65,8 +70,9 @@ export default function Register() {
     setFeedback('')
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (submitting) return
 
     setFeedback('')
 
@@ -84,13 +90,16 @@ export default function Register() {
       return
     }
 
-    setFeedback(
-      'Registration form validated successfully. Real account creation will be available after backend integration.'
-    )
-
-    // Clear sensitive form values.
-
-    setForm(initialForm)
+    setSubmitting(true)
+    try {
+      await action(form.fullName, form.email, form.password)
+      const from = location.state?.from
+      navigate(typeof from === 'string' && /^\/(checkout|account(?:\/.*)?|order-confirmation\/[^/]+)$/.test(from) ? from : '/account', { replace: true })
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : 'Unable to complete request.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -207,9 +216,7 @@ export default function Register() {
             />
 
             <span className="text-xs leading-6 text-brand-muted">
-              I understand that this is a
-              demonstration registration form
-              and no real account will be created.
+              I understand this is a student demo storefront. Use a test email and do not provide real payment details.
             </span>
 
           </label>
@@ -227,6 +234,7 @@ export default function Register() {
 
         <button
           type="submit"
+          disabled={submitting}
           className="flex w-full items-center justify-center gap-3 bg-brand-black px-5 py-5 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-neutral-700"
         >
 
@@ -239,13 +247,8 @@ export default function Register() {
         {feedback && (
           <div
             role="status"
-            className="flex items-start gap-3 border border-green-200 bg-green-50 p-4 text-xs leading-6 text-green-800"
+            className="flex items-start gap-3 border border-red-200 bg-red-50 p-4 text-xs leading-6 text-red-800"
           >
-
-            <CheckCircle2
-              size={19}
-              className="shrink-0"
-            />
 
             <p>{feedback}</p>
 
@@ -272,21 +275,6 @@ export default function Register() {
       >
         Sign In
       </Link>
-
-      <div className="mt-6 flex items-start gap-3 bg-neutral-100 p-4">
-
-        <Info
-          size={18}
-          className="shrink-0 text-brand-muted"
-        />
-
-        <p className="text-xs leading-6 text-brand-muted">
-          This form validates your inputs locally.
-          Passwords and registration details are
-          not saved or transmitted.
-        </p>
-
-      </div>
 
     </AuthLayout>
   )

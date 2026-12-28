@@ -111,7 +111,7 @@ export default function ProductCard({
             {product.category.replaceAll('-', ' ')}
           </p>
 
-          <div className="flex items-center gap-1">
+          {product.reviewCount > 0 && <div className="flex items-center gap-1">
             <Star
               size={12}
               className="fill-amber-500 text-amber-500"
@@ -120,7 +120,7 @@ export default function ProductCard({
             <span className="text-[10px] text-brand-muted">
               {product.rating}
             </span>
-          </div>
+          </div>}
 
         </div>
 

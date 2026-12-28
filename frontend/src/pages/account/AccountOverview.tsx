@@ -5,14 +5,13 @@ import {
   Package,
   Heart,
   Wallet,
-  MapPin,
   ArrowRight,
   ArrowUpRight,
 } from 'lucide-react'
 
 import { motion } from 'motion/react'
 
-import { useAccountStore } from '../../store/accountStore'
+import { useAuthStore } from '../../store/authStore'
 import { useOrderStore } from '../../store/orderStore'
 import { useWishlistStore } from '../../store/wishlistStore'
 
@@ -22,13 +21,7 @@ import AccountStatCard from '../../components/account/AccountStatCard'
 import OrderCard from '../../components/account/OrderCard'
 
 export default function AccountOverview() {
-  const profile = useAccountStore(
-    (state) => state.profile
-  )
-
-  const addresses = useAccountStore(
-    (state) => state.addresses
-  )
+  const profile = useAuthStore(state => state.user)!
 
   const orders = useOrderStore(
     (state) => state.orders
@@ -76,13 +69,6 @@ export default function AccountOverview() {
       description: 'Total demo order value',
       icon: Wallet,
       link: '/account/orders',
-    },
-    {
-      title: 'Saved Addresses',
-      value: addresses.length,
-      description: 'Your delivery addresses',
-      icon: MapPin,
-      link: '/account/addresses',
     },
   ]
 
