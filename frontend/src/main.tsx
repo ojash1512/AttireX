@@ -8,9 +8,12 @@ import '@fontsource-variable/playfair-display/wght-italic.css'
 
 import './index.css'
 import App from './App.tsx'
+import QueryProvider from './providers/QueryProvider'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <QueryProvider>
+      <App />
+    </QueryProvider>
   </StrictMode>,
 )
